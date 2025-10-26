@@ -45,16 +45,25 @@ export const SolanaProvider: React.FC<SolanaProviderProps> = ({ children }) => {
   // const DEPOINTS_MINT = new PublicKey('11111111111111111111111111111111'); // Placeholder
 
   const getBalance = useCallback(async () => {
-    if (!publicKey || !connection) return;
+    if (!publicKey || !connection) {
+      console.log('SolanaContext: Cannot fetch balance - missing publicKey or connection');
+      return;
+    }
     
     try {
+      console.log('SolanaContext: Fetching balance for', publicKey.toString());
       setLoading(true);
-      const balance = await connection.getBalance(publicKey);
-      setBalance(balance / LAMPORTS_PER_SOL);
       setError(null);
+      
+      const balance = await connection.getBalance(publicKey);
+      const solBalance = balance / LAMPORTS_PER_SOL;
+      
+      console.log('SolanaContext: Balance fetched successfully:', solBalance, 'SOL');
+      setBalance(solBalance);
     } catch (err) {
-      setError('Failed to fetch balance');
-      console.error('Error fetching balance:', err);
+      const errorMessage = 'Failed to fetch balance';
+      console.error('SolanaContext: Error fetching balance:', err);
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -143,10 +152,15 @@ export const SolanaProvider: React.FC<SolanaProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
+    console.log('SolanaContext: Wallet state changed', { connected, publicKey: publicKey?.toString() });
+    
     if (connected && publicKey) {
+      console.log('SolanaContext: Wallet connected, fetching balance...');
       getBalance();
     } else {
+      console.log('SolanaContext: Wallet disconnected, resetting balance');
       setBalance(0);
+      setError(null);
     }
   }, [connected, publicKey, connection, getBalance]);
 

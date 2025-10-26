@@ -1,19 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { WalletMultiButton } from '@/contexts/WalletContext';
 import { useSolana } from '@/contexts/SolanaContext';
 import ChargingFeed from '@/components/ChargingFeed';
 import Dashboard from '@/components/Dashboard';
 import ChargePointMap from '@/components/ChargePointMap';
 import SolanaPay from '@/components/SolanaPay';
+import WalletConnection from '@/components/WalletConnection';
+import ClientOnly from '@/components/ClientOnly';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Battery, MapPin, Activity, Wallet } from 'lucide-react';
 
 export default function Home() {
-  const { connected, balance } = useSolana();
+  const { connected, balance, loading, error } = useSolana();
   const [activeTab, setActiveTab] = useState('feed');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
@@ -32,15 +39,46 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
-              {connected && (
-                <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
-                  <Wallet className="w-4 h-4" />
-                  <span>{balance.toFixed(4)} SOL</span>
+              <ClientOnly
+                fallback={
+                  <div className="flex items-center space-x-2 text-sm text-gray-400">
+                    <Wallet className="w-4 h-4" />
+                    <span>0.0000 SOL</span>
+                  </div>
+                }
+              >
+                {connected && (
+                  <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                    <Wallet className="w-4 h-4" />
+                    <span>{balance.toFixed(4)} SOL</span>
+                  </div>
+                )}
+              </ClientOnly>
+              <ClientOnly
+                fallback={
+                  <div className="flex items-center space-x-2">
+                    <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                  </div>
+                }
+              >
+                <div className="flex items-center space-x-2">
+                  <WalletMultiButton />
+                  <WalletConnection />
                 </div>
-              )}
-              <WalletMultiButton />
+              </ClientOnly>
             </div>
           </div>
+          
+          {/* Debug Section - Remove this in production */}
+          <ClientOnly>
+            <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs">
+              <div className="font-semibold text-yellow-800 dark:text-yellow-200">Debug Info:</div>
+              <div>Connected: {connected ? 'Yes' : 'No'}</div>
+              <div>Loading: {loading ? 'Yes' : 'No'}</div>
+              <div>Error: {error || 'None'}</div>
+              <div>Balance: {balance.toFixed(4)} SOL</div>
+            </div>
+          </ClientOnly>
         </div>
       </header>
 

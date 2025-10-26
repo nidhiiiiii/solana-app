@@ -23,42 +23,82 @@ export default function ChargingFeed() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Connect to WebSocket for real-time updates
-    const socket = new WebSocket('ws://localhost:3001');
+    let socket: WebSocket | null = null;
     
-    socket.onopen = () => {
-      console.log('Connected to charging feed');
-    };
+    const connectWebSocket = () => {
+      try {
+        socket = new WebSocket('ws://localhost:3001');
+        
+        socket.onopen = () => {
+          console.log('Connected to charging feed');
+        };
 
-    socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      
-      if (data.type === 'activeSessions') {
-        setSessions(data.sessions);
+        socket.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            
+            if (data.type === 'activeSessions') {
+              setSessions(data.sessions);
+              setLoading(false);
+            } else if (data.type === 'sessionStarted') {
+              setSessions(prev => [data.session, ...prev]);
+            } else if (data.type === 'sessionUpdate') {
+              setSessions(prev => 
+                prev.map(session => 
+                  session.id === data.session.id ? data.session : session
+                )
+              );
+            } else if (data.type === 'sessionCompleted') {
+              setSessions(prev => 
+                prev.map(session => 
+                  session.id === data.session.id ? data.session : session
+                )
+              );
+            }
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+          }
+        };
+
+        socket.onerror = (error) => {
+          console.error('WebSocket error:', error);
+          setLoading(false);
+        };
+
+        socket.onclose = () => {
+          console.log('Disconnected from charging feed');
+          setLoading(false);
+        };
+      } catch (error) {
+        console.error('Failed to connect to WebSocket:', error);
         setLoading(false);
-      } else if (data.type === 'sessionStarted') {
-        setSessions(prev => [data.session, ...prev]);
-      } else if (data.type === 'sessionUpdate') {
-        setSessions(prev => 
-          prev.map(session => 
-            session.id === data.session.id ? data.session : session
-          )
-        );
-      } else if (data.type === 'sessionCompleted') {
-        setSessions(prev => 
-          prev.map(session => 
-            session.id === data.session.id ? data.session : session
-          )
-        );
       }
     };
 
-    socket.onclose = () => {
-      console.log('Disconnected from charging feed');
+    // Try to connect to WebSocket
+    connectWebSocket();
+
+    // Fallback: Load data from API if WebSocket fails
+    const fallbackLoad = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/sessions');
+        const data = await response.json();
+        setSessions(data.sessions || []);
+        setLoading(false);
+      } catch (error) {
+        console.error('Failed to load sessions from API:', error);
+        setLoading(false);
+      }
     };
 
+    // Set a timeout to try API fallback if WebSocket doesn't connect
+    const timeout = setTimeout(fallbackLoad, 3000);
+
     return () => {
-      socket.close();
+      if (socket) {
+        socket.close();
+      }
+      clearTimeout(timeout);
     };
   }, []);
 

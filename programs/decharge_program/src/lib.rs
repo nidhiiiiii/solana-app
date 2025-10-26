@@ -215,3 +215,4 @@ pub enum ErrorCode {
     #[msg("User account not initialized")]
     UserAccountNotInitialized,
 }
+

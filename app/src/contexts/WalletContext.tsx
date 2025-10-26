@@ -1,6 +1,6 @@
 'use client';
 
-import React, { FC, ReactNode, useMemo } from 'react';
+import React, { FC, ReactNode, useMemo, useCallback } from 'react';
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
 import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
 import { PhantomWalletAdapter, SolflareWalletAdapter, TorusWalletAdapter } from '@solana/wallet-adapter-wallets';
@@ -24,16 +24,32 @@ export const WalletContextProvider: FC<WalletContextProviderProps> = ({ children
 
   const wallets = useMemo(
     () => [
-      new PhantomWalletAdapter({ name: 'Phantom' }),
-      new SolflareWalletAdapter({ name: 'Solflare' }),
-      new TorusWalletAdapter({ name: 'Torus' }),
+      new PhantomWalletAdapter(),
+      new SolflareWalletAdapter(),
+      new TorusWalletAdapter(),
     ],
     []
   );
 
+  // Add error handling for wallet connection
+  const onError = useCallback((error: any) => {
+    console.error('Wallet connection error:', error);
+    // You can add additional error handling here, like showing a toast notification
+  }, []);
+
+  // Add wallet selection handling
+  const onWalletSelect = useCallback((walletName: string) => {
+    console.log('Wallet selected:', walletName);
+  }, []);
+
   return (
     <ConnectionProvider endpoint={endpoint}>
-      <WalletProvider wallets={wallets} autoConnect>
+      <WalletProvider 
+        wallets={wallets} 
+        autoConnect={false}
+        onError={onError}
+        onWalletSelect={onWalletSelect}
+      >
         <WalletModalProvider>
           {children}
         </WalletModalProvider>
