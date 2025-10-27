@@ -27,28 +27,28 @@ export default function Home() {
       {/* Header */}
       <header className="bg-white dark:bg-gray-900 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-3 sm:py-0 sm:h-16 gap-3 sm:gap-0">
             <div className="flex items-center space-x-3">
-              <div className="flex items-center justify-center w-10 h-10 bg-green-600 rounded-lg">
+              <div className="flex items-center justify-center w-10 h-10 bg-green-600 rounded-lg shrink-0">
                 <Battery className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">DeCharge</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Powering the EVolution on Solana</p>
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">DeCharge</h1>
+                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Powering the EVolution on Solana</p>
               </div>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
               <ClientOnly
                 fallback={
                   <div className="flex items-center space-x-2 text-sm text-gray-400">
                     <Wallet className="w-4 h-4" />
-                    <span>0.0000 SOL</span>
+                    <span className="text-xs sm:text-sm">0.0000 SOL</span>
                   </div>
                 }
               >
                 {connected && (
-                  <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                  <div className="flex items-center space-x-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
                     <Wallet className="w-4 h-4" />
                     <span>{balance.toFixed(4)} SOL</span>
                   </div>
@@ -61,56 +61,45 @@ export default function Home() {
                   </div>
                 }
               >
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <WalletMultiButton />
                   <WalletConnection />
                 </div>
               </ClientOnly>
             </div>
           </div>
-          
-          {/* Debug Section - Remove this in production */}
-          <ClientOnly>
-            <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs">
-              <div className="font-semibold text-yellow-800 dark:text-yellow-200">Debug Info:</div>
-              <div>Connected: {connected ? 'Yes' : 'No'}</div>
-              <div>Loading: {loading ? 'Yes' : 'No'}</div>
-              <div>Error: {error || 'None'}</div>
-              <div>Balance: {balance.toFixed(4)} SOL</div>
-            </div>
-          </ClientOnly>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="feed" className="flex items-center space-x-2">
-              <Activity className="w-4 h-4" />
+          <TabsList className="flex w-full overflow-x-auto sm:grid sm:grid-cols-5">
+            <TabsTrigger value="feed" className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+              <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>Live Feed</span>
             </TabsTrigger>
-            <TabsTrigger value="dashboard" className="flex items-center space-x-2">
-              <Battery className="w-4 h-4" />
+            <TabsTrigger value="dashboard" className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+              <Battery className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>Dashboard</span>
             </TabsTrigger>
-            <TabsTrigger value="map" className="flex items-center space-x-2">
-              <MapPin className="w-4 h-4" />
+            <TabsTrigger value="map" className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+              <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>Map</span>
             </TabsTrigger>
-            <TabsTrigger value="payments" className="flex items-center space-x-2">
-              <Wallet className="w-4 h-4" />
+            <TabsTrigger value="payments" className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+              <Wallet className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>Payments</span>
             </TabsTrigger>
-            <TabsTrigger value="about" className="flex items-center space-x-2">
-              <Wallet className="w-4 h-4" />
+            <TabsTrigger value="about" className="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+              <Wallet className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>About</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="feed" className="space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Live Charging Feed
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
@@ -122,7 +111,7 @@ export default function Home() {
 
           <TabsContent value="dashboard" className="space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Your Dashboard
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
@@ -134,7 +123,7 @@ export default function Home() {
 
           <TabsContent value="map" className="space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Charging Station Map
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
@@ -146,7 +135,7 @@ export default function Home() {
 
           <TabsContent value="payments" className="space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 Solana Pay
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
@@ -158,7 +147,7 @@ export default function Home() {
 
           <TabsContent value="about" className="space-y-6">
             <div className="text-center">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 About DeCharge
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
